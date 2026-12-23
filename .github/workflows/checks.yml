@@ -1,0 +1,40 @@
+name: Checks
+on:
+  push:
+    paths: ['programs/**', '.github/workflows/checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+# run_and_check.sh stops with an error if the program fails (pipefail) or if no line
+# of its whole output begins with the text that is given as first argument.
+jobs:
+  numbers:
+    name: Published values, examples, Table 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install numpy
+        run: python3 -m pip install numpy
+      - name: Published values, with the wrong sign as control
+        run: |
+          ./run_and_check.sh "CONTROL PASSED" python3 control.py
+      - name: Curvature coupling and elementary bound
+        run: |
+          ./run_and_check.sh "RESULT examples: the shift reverses the sign at the first hole only" python3 examples.py
+      - name: Scan of the charge, Table 1
+        run: |
+          ./run_and_check.sh "END Lam 0.14" python3 scan.py 0.14
+      - name: Signs found by the scan
+        run: |
+          grep -q "^SIGN Lam 0.14 mass^2 0 changes from - to + at s 0.78" lines_scan_0.14.txt
+          grep -q "^SIGN Lam 0.14 mass^2 2Lam/3 changes from - to + at s 0.71" lines_scan_0.14.txt
+          grep -q "^SIGN Lam 0.14 mass^2 20Lam/3 no change, sign +" lines_scan_0.14.txt
+          grep -E "^AGREE .* [0-9.]+e-(0[6-9]|1[0-9])$" lines_scan_0.14.txt

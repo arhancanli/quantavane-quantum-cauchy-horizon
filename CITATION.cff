@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these results or the programs, please cite them as below."
+title: "The quantum energy flux at the Cauchy horizon of a Reissner-Nordström-de Sitter black hole: sign near extremality and non-vanishing for almost all parameters"
+authors:
+  - family-names: Canli
+    given-names: Arhan
+    affiliation: Quantavane
+    email: arhan@quantavane.com
+date-released: 2026-12-24
+version: "1.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/arhancanli/quantavane-quantum-cauchy-horizon"
+preferred-citation:
+  type: article
+  title: "The quantum energy flux at the Cauchy horizon of a Reissner-Nordström-de Sitter black hole: sign near extremality and non-vanishing for almost all parameters"
+  authors:
+    - family-names: Canli
+      given-names: Arhan
+      affiliation: Quantavane
+  year: 2026
+  url: "https://github.com/arhancanli/quantavane-quantum-cauchy-horizon"
