@@ -9,9 +9,9 @@ permissions:
 # of its whole output begins with the text that is given as first argument.
 jobs:
   numbers:
-    name: Published values, examples, Table 1
+    name: Published values and examples
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -29,12 +29,54 @@ jobs:
       - name: Curvature coupling and elementary bound
         run: |
           ./run_and_check.sh "RESULT examples: the shift reverses the sign at the first hole only" python3 examples.py
-      - name: Scan of the charge, Table 1
+      - name: Limit m to 0 for l = 0
         run: |
-          ./run_and_check.sh "END Lam 0.14" python3 scan.py 0.14
-      - name: Signs found by the scan
+          ./run_and_check.sh "RESULT static limit: agrees with the closed form" python3 static_limit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lines-control
+          path: programs/lines_control.txt
+  scan:
+    name: ${{ matrix.program }}, cosmological constant ${{ matrix.lam }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        lam: ['0.02', '0.06', '0.14']
+        program: [scan, second]
+    defaults:
+      run:
+        shell: bash
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install numpy and scipy
+        run: python3 -m pip install numpy scipy
+      - name: Run the program
         run: |
-          grep -q "^SIGN Lam 0.14 mass^2 0 changes from - to + at s 0.78" lines_scan_0.14.txt
-          grep -q "^SIGN Lam 0.14 mass^2 2Lam/3 changes from - to + at s 0.71" lines_scan_0.14.txt
-          grep -q "^SIGN Lam 0.14 mass^2 20Lam/3 no change, sign +" lines_scan_0.14.txt
-          grep -E "^AGREE .* [0-9.]+e-(0[6-9]|1[0-9])$" lines_scan_0.14.txt
+          ./run_and_check.sh "END" python3 ${{ matrix.program }}.py ${{ matrix.lam }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lines-${{ matrix.program }}-${{ matrix.lam }}
+          path: programs/lines_${{ matrix.program }}_${{ matrix.lam }}.txt
+  compare:
+    name: Comparison of the two programs and signs
+    needs: [numbers, scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: programs/all
+      - name: Compare all lines
+        run: |
+          ./run_and_check.sh "RESULT ALL AS PREDICTED" python3 collect.py 0.02 0.06 0.14

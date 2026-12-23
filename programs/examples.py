@@ -27,4 +27,4 @@ for m, name, want in ((0.0, '0', True), (2*b.Lam/3, '2 Lam/3', False)):
     v = sum(g*w*abs(scattering(b, w, 0, m)[0])**2*(coth(math.pi*w/b.kc)-coth(math.pi*w/b.kp)) for w, g in nodes(b, 6, 10))
     print('hole (0.95, 1, 2) m = %s: integral for l = 0 %.4e  k_-^2/12 = %.4e' % (name, v, b.km**2/12)); bad |= (v > b.km**2/12) != want
 print('RESULT examples: ' + ('NOT AS STATED' if bad else 'the shift reverses the sign at the first hole only; the elementary bound is positive for m = 0 and not for m = 2 Lam/3'))
-sys.exit(bad)
+sys.exit(1 if bad else 0)
