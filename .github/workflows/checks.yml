@@ -36,6 +36,33 @@ jobs:
         with:
           name: lines-control
           path: programs/lines_control.txt
+  explicit:
+    name: Explicit region and holes, ${{ matrix.program }} ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [constants_arb, constants_plain, test_chain, K_value]
+        part: ['']
+        include:
+          - {program: table_hp, part: '0'}
+          - {program: table_hp, part: '1'}
+          - {program: table_hp, part: '2'}
+    defaults:
+      run:
+        shell: bash
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install numpy, mpmath and python-flint
+        run: python3 -m pip install numpy mpmath python-flint==0.9.0
+      - name: Run the program
+        run: |
+          ./run_and_check.sh "RESULT ${{ matrix.program }}: PASS" python3 ${{ matrix.program }}.py ${{ matrix.part }}
   scan:
     name: ${{ matrix.program }}, cosmological constant ${{ matrix.lam }}
     runs-on: ubuntu-latest

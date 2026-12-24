@@ -1,6 +1,7 @@
 """Radial scattering for a free scalar field on a Reissner-Nordstrom-de Sitter black hole (double precision, no error bounds).
 F (F p')' + (w^2 r^4 - F (l(l+1) + m r^2)) p = 0,  F = r^2 f = -(Lam/3)(r-ro)(r-rm)(r-rp)(r-rc),  p = R/r.
-Taylor steps in the complex r-plane; local polynomials are built from the four factors, so nothing cancels near a horizon."""
+Taylor steps in the complex r-plane; local polynomials are built from the four factors, so nothing cancels near a horizon.
+Only for small l: for n = sqrt(l(l+1)/P_0) above about 10 (Section 9 of the paper) rounding errors destroy T and R; use radial_hp.py there."""
 import cmath, math
 import numpy as np
 

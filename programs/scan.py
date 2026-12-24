@@ -26,8 +26,8 @@ def main():
         val = []; opt = dict(lmax=0, per=2, top=3) if small else dict(lmax=5 if name == '20Lam/3' else 2)
         for s in grid:
             b = from_charge(Lam, 1+s*(Qx-1)); d, i, p, parts = K(b, m, **opt); val.append((s, d))
-            e = abs(d-i)/max(abs(d), 1e-9); worst = max(worst, e)
-            say('POINT Lam %.2f mass^2 %s s %.3f Q %.7f r- %.5f r+ %.5f rc %.4f k- %.5f k+ %.5f kc %.5f K %.6e identity %.6e two-temperature %.4e parts %s'
+            e = abs(d-i)/max(abs(d), 1e-300); worst = max(worst, e)
+            say('POINT Lam %.2f mass^2 %s s %.3f Q %.7f r- %.5f r+ %.5f rc %.4f k- %.5f k+ %.5f kc %.5f K %.6e identity %.6e two-temperature %.6e parts %s'
                 % (Lam, name, s, b.Q/b.M, b.rm, b.rp, b.rc, b.km, b.kp, b.kc, d, i, p, ' '.join('%.2e' % v for v in parts)))
         ch = [(x, y) for x, y in zip(val, val[1:]) if (x[1] > 0) != (y[1] > 0)]
         if not ch: say('SIGN Lam %.2f mass^2 %s no change, sign %s' % (Lam, name, '+' if val[0][1] > 0 else '-'))
